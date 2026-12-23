@@ -15,7 +15,7 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Slate Desk",
+  title: "SharpSlips",
   description: "NBA over hit rates from real game logs, injuries, and matchups.",
 };
 

@@ -1,4 +1,4 @@
-# Slate Desk
+# SharpSlips
 
 The Pro paywall is off unless `PAYWALL_ENABLED` is `true`, `1`, `on`, or `yes`. While it is off, every NBA market (points, rebounds, assists, threes, PRA, combos, steals, blocks, turnovers) is returned with hit rates, H2H, matchups, and injuries, and the other sports are not blocked. Set the flag to turn the gate back on: free is then NBA points only, and Pro is $9.99 a month for the other NBA markets plus NFL, MLB, NHL, WNBA, NCAA basketball, and NCAA football. Those sports still have no prop board and no sample props; a schedule appears only when `BALLDONTLIE_API_KEY` is set. Checkout is closed until `STRIPE_SECRET_KEY` and `STRIPE_PRICE_ID` are set. The waitlist stores an email and charges nothing.
 

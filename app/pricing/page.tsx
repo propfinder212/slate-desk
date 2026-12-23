@@ -27,7 +27,7 @@ export default function PricingPage() {
           </ul>
         </section>
         <section className="card">
-          <h2>Pro</h2>
+          <h2>SharpSlips Pro</h2>
           <p>$9.99 / month</p>
           <ul className="plain">
             <li>NBA rebounds, assists, threes, PRA, P+R, P+A, R+A, steals, blocks, and turnovers.</li>

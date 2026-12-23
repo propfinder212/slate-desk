@@ -282,7 +282,7 @@ export function Board() {
         <div className="brand">
           <div className="mark" aria-hidden="true"><span /></div>
           <div>
-            <h1>SLATE DESK</h1>
+            <h1>SHARPSLIPS</h1>
             <p>Over hit rates from real game logs · times in Eastern</p>
             <p className="sub"><Link href="/pricing">Pricing</Link> · <Link href="/account">Account</Link></p>
           </div>

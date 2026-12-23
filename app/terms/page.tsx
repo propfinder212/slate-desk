@@ -7,7 +7,7 @@ export default function TermsPage() {
       <h1>Terms of use</h1>
       <p className="note">Template, last updated 16 Dec 2026. This is not legal advice. Have a lawyer review it before you rely on it.</p>
       <h2>What this site is</h2>
-      <p>Slate Desk is a research tool. It shows sports statistics, injuries, and, when configured, sportsbook prices. It is not a sportsbook, it does not take wagers, and it is not betting, financial, or legal advice.</p>
+      <p>SharpSlips is a research tool. It shows sports statistics, injuries, and, when configured, sportsbook prices. It is not a sportsbook, it does not take wagers, and it is not betting, financial, or legal advice.</p>
       <h2>Free and Pro</h2>
       <p>NBA research is free and does not require an account. Pro is a $9.99 monthly subscription for other sports. Until Stripe is configured, Pro is a waitlist only and no charge is made. When checkout is open, billing is handled by Stripe. Cancel in the Stripe Customer Portal. Fees already paid are not refunded except where the law requires it.</p>
       <h2>Accounts</h2>
