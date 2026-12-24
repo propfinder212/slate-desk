@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HitCell } from "@/components/HitCell";
+import { NflBoard } from "@/components/NflBoard";
 import { ProSport } from "@/components/ProSport";
 import { ThresholdControl } from "@/components/ThresholdControl";
 import { UpgradePrompt } from "@/components/UpgradePrompt";
@@ -34,7 +35,11 @@ export function Board() {
   const router = useRouter();
   const pathname = usePathname();
   const date = params.get("date") || etDateString();
-  const sport = sportById(params.get("sport") || "nba") ?? sportById("nba")!;
+  const sportParam = params.get("sport");
+  const explicitSport = sportParam ? sportById(sportParam) : null;
+  const [autoSport, setAutoSport] = useState<"nba" | "nfl" | null>(null);
+  const [counts, setCounts] = useState<{ nba: number | null; nfl: number | null } | null>(null);
+  const sport = explicitSport ?? sportById(autoSport ?? "nba") ?? sportById("nba")!;
   const marketParam = params.get("market") ?? "points";
   const market: MarketKey = isMarketKey(marketParam) ? marketParam : "points";
   const gameParam = params.get("game") ?? "";
@@ -62,6 +67,23 @@ export function Board() {
     }
     router.replace(`${pathname}?${search.toString()}`, { scroll: false });
   }
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setCounts(null);
+    fetch(`/api/counts?date=${date}`, { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body: { nba?: number | null; nfl?: number | null } | null) => {
+        if (controller.signal.aborted || !body) return;
+        const next = { nba: body.nba ?? null, nfl: body.nfl ?? null };
+        setCounts(next);
+        // With no sport chosen, open NFL on days the NFL plays and the NBA does not.
+        if (!explicitSport) setAutoSport(next.nba === 0 && (next.nfl ?? 0) > 0 ? "nfl" : "nba");
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [date, explicitSport?.id]);
 
   useEffect(() => {
     if (sport.id !== "nba") {
@@ -321,13 +343,20 @@ export function Board() {
             key={item.id}
             type="button"
             className={`pill ${sport.id === item.id ? "on" : ""}`}
-            onClick={() => writeQuery({ sport: item.id === "nba" ? "" : item.id, game: "" })}
+            onClick={() => writeQuery({ sport: item.id, game: "", market: "" })}
           >
-            {item.label}{item.tier === "pro" && !open ? " · Pro" : ""}
+            {item.label}
+            {item.id === "nba" && counts?.nba != null ? <span className="count">{counts.nba}</span> : null}
+            {item.id === "nfl" && counts?.nfl != null ? <span className="count">{counts.nfl}</span> : null}
+            {item.tier === "pro" && !open ? " · Pro" : ""}
           </button>
         ))}
       </div>
-      {sport.id !== "nba" ? <ProSport sport={sport.id} date={date} /> : null}
+      {sport.id === "nfl" ? (
+        <NflBoard date={date} gameParam={gameParam} marketParam={params.get("market") ?? ""} onQuery={writeQuery} open={open} />
+      ) : sport.id !== "nba" ? (
+        <ProSport sport={sport.id} date={date} />
+      ) : null}
 
       {sport.id === "nba" && loading ? <p className="pad">Loading today’s games…</p> : null}
       {sport.id === "nba" && error ? <p className="banner bad">{error}</p> : null}

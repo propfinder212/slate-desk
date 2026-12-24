@@ -217,3 +217,16 @@ ul.plain { margin: 6px 0; padding-left: 18px; }
 .line-tag.book { color: #1f9d55; }
 .line-tag.custom { color: var(--muted); }
 td .line-tag { text-align: center; }
+
+.pill .count { display: inline-block; margin-left: 6px; min-width: 18px; padding: 0 5px; border-radius: 999px; background: rgba(255,255,255,0.12); font-size: 11px; }
+.nfl-filter { background: var(--elev); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; min-height: 36px; }
+.nfl-open, .nfl-link { background: transparent; border: 0; padding: 0; text-align: left; color: var(--text); font-weight: 600; display: block; }
+.nfl-link:hover, .nfl-open:hover { text-decoration: underline; }
+.nfl-log { margin-top: 8px; text-align: left; }
+.nfl-log-scroll { overflow-x: auto; }
+.nfl-log-table { min-width: 0; width: 100%; }
+.nfl-log-table th, .nfl-log-table td { padding: 4px 6px; }
+.nfl-hit { color: var(--over); font-weight: 600; }
+.nfl-miss { color: var(--under); }
+.nfl-log-row td { background: #0e131c; }
+.line-tag.fallback { color: #f0d0a4; }
