@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HitCell } from "@/components/HitCell";
+import { MatchupXRay } from "@/components/MatchupXRay";
 import { NflBoard } from "@/components/NflBoard";
 import { ProSport } from "@/components/ProSport";
 import { ThresholdControl } from "@/components/ThresholdControl";
@@ -43,6 +44,8 @@ export function Board() {
   const marketParam = params.get("market") ?? "points";
   const market: MarketKey = isMarketKey(marketParam) ? marketParam : "points";
   const gameParam = params.get("game") ?? "";
+  const viewParam = params.get("view") === "xray" ? "xray" : "board";
+  const xraySide: "away" | "home" = params.get("side") === "home" ? "home" : "away";
   const [slate, setSlate] = useState<SlateResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -143,7 +146,7 @@ export function Board() {
   }, []);
 
   useEffect(() => {
-    if (!slate || locked) return;
+    if (!slate || locked || viewParam === "xray") return;
     const wanted = activePlayers;
     const missing = wanted.filter((player) => !logsRef.current[player.id]);
     if (missing.length === 0) {
@@ -343,7 +346,7 @@ export function Board() {
             key={item.id}
             type="button"
             className={`pill ${sport.id === item.id ? "on" : ""}`}
-            onClick={() => writeQuery({ sport: item.id, game: "", market: "" })}
+            onClick={() => writeQuery({ sport: item.id, game: "", market: "", view: "", side: "" })}
           >
             {item.label}
             {item.id === "nba" && counts?.nba != null ? <span className="count">{counts.nba}</span> : null}
@@ -363,6 +366,33 @@ export function Board() {
 
       {sport.id === "nba" && slate ? (
         <>
+          <div className="scroller xray-mode-bar" aria-label="NBA view">
+            <button
+              type="button"
+              className={`pill ${viewParam === "board" ? "on" : ""}`}
+              onClick={() => writeQuery({ view: "", side: "" })}
+            >
+              Prop Board
+            </button>
+            <button
+              type="button"
+              className={`pill xray-tab-pill ${viewParam === "xray" ? "on" : ""}`}
+              onClick={() => writeQuery({ view: "xray", game: selectedGameId || slate.games[0]?.id || "" })}
+            >
+              Matchup X-Ray
+            </button>
+          </div>
+          {viewParam === "xray" ? (
+            <MatchupXRay
+              date={date}
+              games={slate.games}
+              selectedGameId={selectedGameId || slate.games[0]?.id || ""}
+              side={xraySide}
+              onSelectGame={(gameId) => writeQuery({ view: "xray", game: gameId })}
+              onSelectSide={(nextSide) => writeQuery({ view: "xray", side: nextSide })}
+            />
+          ) : (
+            <>
           <div className="scroller" aria-label="Games">
             <button type="button" className={`chip ${allGames ? "on" : ""}`} onClick={() => writeQuery({ game: "all" })}>
               All games
@@ -488,6 +518,8 @@ export function Board() {
             </div>
           </>}
           <Sources slate={slate} posted={posted} />
+            </>
+          )}
         </>
       ) : null}
     </main>
